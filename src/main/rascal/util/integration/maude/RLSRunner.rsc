@@ -1,9 +1,14 @@
 @license{
-  Copyright (c) 2009-2015 CWI
-  All rights reserved. This program and the accompanying materials
-  are made available under the terms of the Eclipse Public License v1.0
-  which accompanies this distribution, and is available at
-  http://www.eclipse.org/legal/epl-v10.html
+Copyright (c) 2013, NWO-I Centrum Wiskunde & Informatica (CWI), Mark Hills, Appalachian State University
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 }
 @contributor{Mark Hills - Mark.Hills@cwi.nl (CWI)}
 module util::integration::maude::RLSRunner
@@ -17,9 +22,11 @@ import util::ShellExec;
 @doc{RLSResult holds the result of running and RLS task. This type should be extended for more specific results.}
 data RLSResult = NoResultHandler(str output) ;
 
+private list[str] defaultArgs() = ["-no-ansi-color", "-no-tecla", "-interactive"];
+
 @doc{Start running a Maude process without any specific .maude file.}
 public PID startMaude(loc maudeLocation) {
-    PID pid = createProcess(maudeLocation.path);
+    PID pid = createProcess(maudeLocation.path, args=defaultArgs());
     res = readFrom(pid);
     while (/Maude\>\s*$/ !:= res) res = res + readFrom(pid); // consume any of the initial output before the prompt
     return pid;
@@ -27,7 +34,8 @@ public PID startMaude(loc maudeLocation) {
 
 @doc{Start running a Maude process with a specific .maude file.}
 public PID startMaude(loc maudeLocation, loc maudeStartupFile) {
-    PID pid = createProcess(maudeLocation.path,args=[maudeStartupFile.path]);
+    PID pid = createProcess(maudeLocation.path,
+        args = [maudeStartupFile.path] + defaultArgs());
     res = readFrom(pid);
     while (/Maude\>\s*$/ !:= res) res = res + readFrom(pid); // consume any of the initial output before the prompt
     return pid;
@@ -35,7 +43,9 @@ public PID startMaude(loc maudeLocation, loc maudeStartupFile) {
 
 @doc{Start running a Maude process with a specific .maude file in the given working directory.}
 public PID startMaude(loc maudeLocation, loc maudeStartupFile, loc workingDir) {
-    PID pid = createProcess(maudeLocation.path,args=[maudeStartupFile.path], workingDir=workingDir);
+    PID pid = createProcess(maudeLocation.path,
+        args = [maudeStartupFile.path] + defaultArgs(), 
+        workingDir = workingDir);
     res = readFrom(pid);
     while (/Maude\>\s+$/ !:= res) res = res + readFrom(pid); // consume any of the initial output before the prompt 
     return pid;
